@@ -78,9 +78,15 @@ void initMenu(struct User *u)
             r = 1;
             break;
         case 2:
-            // student TODO : add your **Registration** function
-            // here
-            r = 1;
+            registerMenu(u->name, u->password);
+            if (strlen(u->name) > 0)  // Registration successful
+            {
+                u->id = getUserId(*u);
+            }
+            else
+            {
+                r = 0;  // Stay in registration loop if failed
+            }
             break;
         case 3:
             exit(1);
