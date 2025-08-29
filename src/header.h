@@ -33,6 +33,9 @@ struct User
 void loginMenu(char a[50], char pass[50]);
 void registerMenu(char a[50], char pass[50]);
 const char *getPassword(struct User u);
+int getUserId(struct User u);
+int getNextUserId();
+int userExists(char username[50]);
 
 // system function
 void createNewAcc(struct User u);
