@@ -2,6 +2,24 @@
 
 const char *RECORDS = "./data/records.txt";
 
+// Helper function to get next record ID
+int getNextRecordId()
+{
+    FILE *pf = fopen(RECORDS, "r");
+    if (pf == NULL) return 0;
+
+    struct Record r;
+    char userName[50];
+    int maxId = -1;
+
+    while (getAccountFromFile(pf, userName, &r))
+    {
+        if (r.id > maxId) maxId = r.id;
+    }
+    fclose(pf);
+    return maxId + 1;
+}
+
 int getAccountFromFile(FILE *ptr, char name[50], struct Record *r)
 {
     return fscanf(ptr, "%d %d %s %d %d/%d/%d %s %d %lf %s",
