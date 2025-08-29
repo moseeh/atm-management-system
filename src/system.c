@@ -125,6 +125,10 @@ noAccount:
     system("clear");
     printf("\t\t\t===== New record =====\n");
 
+    // Set record ID and user ID
+    r.id = getNextRecordId();
+    r.userId = u.id;
+
     printf("\nEnter today's date(mm/dd/yyyy):");
     scanf("%d/%d/%d", &r.deposit.month, &r.deposit.day, &r.deposit.year);
     printf("\nEnter the account number:");
