@@ -57,3 +57,96 @@ const char *getPassword(struct User u)
     fclose(fp);
     return "no user found";
 }
+
+void registerMenu(char a[50], char pass[50])
+{
+    struct termios oflags, nflags;
+    char confirmPass[50];
+
+    system("clear");
+    printf("\n\n\n\t\t\t\t   Bank Management System\n\t\t\t\t\t User Registration:");
+
+    // Get username
+    printf("\n\t\t\t\tEnter username: ");
+    scanf("%s", a);
+
+    // Check if username already exists
+    if (userExists(a))
+    {
+        printf("\n✖ Username already exists! Please choose a different username.\n");
+        printf("Press Enter to continue...");
+        getchar();
+        getchar();
+        return;
+    }
+
+    // Get password with hidden input
+    tcgetattr(fileno(stdin), &oflags);
+    nflags = oflags;
+    nflags.c_lflag &= ~ECHO;
+    nflags.c_lflag |= ECHONL;
+
+    if (tcsetattr(fileno(stdin), TCSANOW, &nflags) != 0)
+    {
+        perror("tcsetattr");
+        return;
+    }
+
+    printf("\n\t\t\t\tEnter password: ");
+    scanf("%s", pass);
+
+    printf("\n\t\t\t\tConfirm password: ");
+    scanf("%s", confirmPass);
+
+    // Restore terminal
+    if (tcsetattr(fileno(stdin), TCSANOW, &oflags) != 0)
+    {
+        perror("tcsetattr");
+        return;
+    }
+
+    // Check if passwords match
+    if (strcmp(pass, confirmPass) != 0)
+    {
+        printf("\n✖ Passwords do not match! Registration failed.\n");
+        printf("Press Enter to continue...");
+        getchar();
+        getchar();
+        return;
+    }
+
+    // Save new user to file
+    FILE *fp = fopen(USERS, "a");
+    if (fp == NULL)
+    {
+        printf("\n✖ Error opening users file!\n");
+        return;
+    }
+
+    int newUserId = getNextUserId();
+    fprintf(fp, "%d %s %s\n", newUserId, a, pass);
+    fclose(fp);
+
+    printf("\n✔ Registration successful! You can now login.\n");
+    printf("Press Enter to continue...");
+    getchar();
+    getchar();
+}
+
+int getUserId(struct User u)
+{
+    FILE *fp = fopen(USERS, "r");
+    if (fp == NULL) return -1;
+
+    struct User userChecker;
+    while (fscanf(fp, "%d %s %s", &userChecker.id, userChecker.name, userChecker.password) != EOF)
+    {
+        if (strcmp(userChecker.name, u.name) == 0)
+        {
+            fclose(fp);
+            return userChecker.id;
+        }
+    }
+    fclose(fp);
+    return -1;
+}
