@@ -3,6 +3,42 @@
 
 char *USERS = "./data/users.txt";
 
+// Helper function to get next user ID
+int getNextUserId()
+{
+    FILE *fp = fopen(USERS, "r");
+    if (fp == NULL) return 0;
+
+    struct User u;
+    int maxId = -1;
+
+    while (fscanf(fp, "%d %s %s", &u.id, u.name, u.password) != EOF)
+    {
+        if (u.id > maxId) maxId = u.id;
+    }
+    fclose(fp);
+    return maxId + 1;
+}
+
+// Helper function to check if username exists
+int userExists(char username[50])
+{
+    FILE *fp = fopen(USERS, "r");
+    if (fp == NULL) return 0;
+
+    struct User u;
+    while (fscanf(fp, "%d %s %s", &u.id, u.name, u.password) != EOF)
+    {
+        if (strcmp(u.name, username) == 0)
+        {
+            fclose(fp);
+            return 1;
+        }
+    }
+    fclose(fp);
+    return 0;
+}
+
 void loginMenu(char a[50], char pass[50])
 {
     struct termios oflags, nflags;
